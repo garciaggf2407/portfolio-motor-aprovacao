@@ -22,11 +22,15 @@
 | Epic | Status | Tasks Done |
 |------|--------|------------|
 | E-1 Fundação | APPROVED (CP-1) | 3/3 |
-| E-2 Backend Core | TODO | 0/5 |
-| E-3 Frontend | TODO | 0/5 |
-| E-4 Testes + CI/CD | TODO | 0/4 |
+| E-2 Backend Core | RASCUNHO PRONTO — aguardando CP-2 (humano) | 5/5 |
+| E-3 Frontend | RASCUNHO PRONTO — aguardando CP-3 (humano) | 5/5 |
+| E-4 Testes + CI/CD | BLOQUEADO por CP-2/CP-3 | 0/4 |
 | E-5 Deploy + Docs | TODO | 0/3 |
 
 ## Current
-- E-1 concluído e commitado (3 commits: b82b5b8 skeleton, 0a59f78 schema+migration, b8c1f15 contrato OpenAPI — mais 68f339e do repo inicial). CP-1 APPROVED.
-- Aguardando confirmação do operador para iniciar E-2 (Backend Core) e E-3 (Frontend) em paralelo.
+- E-1, E-2, E-3 com rascunho completo, commitado e verificado de verdade (typecheck + build +
+  fluxo end-to-end via curl no backend, build+preview no frontend).
+- **PARADO em CP-2/CP-3 — checkpoints humanos, não automatizáveis.** Não prosseguir para E-4 até
+  o operador confirmar que reescreveu/entende o motor de estados (backend) e justifica as
+  escolhas do frontend. Ver `.planning/epics/E2-backend-core/VERIFICATION.md` e
+  `.planning/epics/E3-frontend/VERIFICATION.md`.
