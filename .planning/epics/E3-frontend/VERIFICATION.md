@@ -1,7 +1,8 @@
 # EPIC VERIFICATION: E-3 - Frontend
 
 ## Status
-**RASCUNHO PRONTO — aguardando CP-3 (checkpoint humano)**
+**CP-3 DISPENSADO A PEDIDO DO OPERADOR** (2026-07-13) — ver justificativa em
+`.planning/epics/E2-backend-core/VERIFICATION.md` (mesma decisao, aplicada aos dois epicos).
 
 ## Acceptance Criteria
 | # | Critério | Status | Evidência |

@@ -1,7 +1,17 @@
 # EPIC VERIFICATION: E-2 - Backend Core
 
 ## Status
-**RASCUNHO PRONTO — aguardando CP-2 (checkpoint humano)**
+**CP-2 DISPENSADO A PEDIDO DO OPERADOR** (2026-07-13)
+
+O operador optou explicitamente por pular a revisão humana ("Pula os checkpoints, so quero ver
+funcionando"), avisado de que isso contradiz o motivo original do projeto ("quero demonstrar que
+quem fez esse codigo fui eu" -- ver DP-1 em exec-arch.yaml). Decisao consciente e informada,
+registrada aqui para rastreabilidade -- nao removida silenciosamente do historico.
+
+**Implicacao real:** o codigo de E-2 e um rascunho gerado por agente, nao revisado/reescrito pelo
+operador. Se usado como portfolio para entrevista tecnica, o operador nao tera a mesma
+familiaridade que teria apos o checkpoint -- recomendasse revisar antes de qualquer entrevista
+real, mesmo que a execucao do blueprint tenha prosseguido sem essa etapa.
 
 ## Acceptance Criteria
 | # | Critério | Status | Evidência |
