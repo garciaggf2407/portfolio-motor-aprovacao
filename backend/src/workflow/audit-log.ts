@@ -1,18 +1,33 @@
-import { RequestStatus } from "@prisma/client";
+import { PrismaClient, RequestStatus, Prisma } from "@prisma/client";
 import { prisma } from "../prisma";
-import { TransitionResult } from "./state-machine";
+
+type PrismaOrTx = PrismaClient | Prisma.TransactionClient;
+
+export interface AuditableTransition {
+  fromStatus: RequestStatus | null;
+  toStatus: RequestStatus;
+}
 
 /**
  * Registra uma transicao de estado no AuditLog. Nao existe update/delete
  * exposto para esta entidade em nenhuma rota (ver docs/adr/001-state-machine.md) --
  * este e o UNICO ponto de escrita do audit log.
+ *
+ * Aceita um client ou transaction (`tx`) para que a escrita do audit log
+ * participe da MESMA transacao que atualiza Request.status -- essencial
+ * para que "estado atualizado" e "auditoria registrada" nunca divirjam.
+ *
+ * fromStatus e null apenas na criacao da solicitacao (nao ha estado anterior
+ * de verdade); toda transicao gerada por applyTransition() ja vem com
+ * fromStatus preenchido.
  */
 export async function recordTransition(
+  client: PrismaOrTx,
   requestId: string,
   authorId: string,
-  transition: TransitionResult,
+  transition: AuditableTransition,
 ) {
-  return prisma.auditLog.create({
+  return client.auditLog.create({
     data: {
       requestId,
       authorId,
