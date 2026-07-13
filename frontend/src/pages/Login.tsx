@@ -1,5 +1,5 @@
 import { FormEvent, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { api, saveSession, ApiError } from "../api";
 
 export function Login() {
@@ -50,6 +50,9 @@ export function Login() {
         <button type="submit" disabled={loading}>
           {loading ? "Entrando..." : "Entrar"}
         </button>
+        <p>
+          Não tem conta? <Link to="/register">Criar conta</Link>
+        </p>
       </form>
     </div>
   );
