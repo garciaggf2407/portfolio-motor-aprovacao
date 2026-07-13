@@ -21,11 +21,12 @@
 ## Progress
 | Epic | Status | Tasks Done |
 |------|--------|------------|
-| E-1 Fundação | IN_PROGRESS | 0/3 |
+| E-1 Fundação | APPROVED (CP-1) | 3/3 |
 | E-2 Backend Core | TODO | 0/5 |
 | E-3 Frontend | TODO | 0/5 |
 | E-4 Testes + CI/CD | TODO | 0/4 |
 | E-5 Deploy + Docs | TODO | 0/3 |
 
 ## Current
-- Iniciando T-1.1.1 (repo + skeleton + persistência local)
+- E-1 concluído e commitado (3 commits: b82b5b8 skeleton, 0a59f78 schema+migration, b8c1f15 contrato OpenAPI — mais 68f339e do repo inicial). CP-1 APPROVED.
+- Aguardando confirmação do operador para iniciar E-2 (Backend Core) e E-3 (Frontend) em paralelo.
