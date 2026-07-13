@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SOLICITANTE
+  APROVADOR
+  ADMIN
+}
+
+enum RequestStatus {
+  ABERTO
+  EM_ANALISE
+  APROVADO
+  REJEITADO
+  CONCLUIDO
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         Role
+  createdAt    DateTime @default(now())
+
+  requests       Request[]    @relation("RequestAuthor")
+  auditLogs      AuditLog[]   @relation("AuditLogAuthor")
+}
+
+model Request {
+  id          String        @id @default(uuid())
+  title       String
+  description String
+  status      RequestStatus @default(EM_ANALISE)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  authorId String
+  author   User   @relation("RequestAuthor", fields: [authorId], references: [id])
+
+  auditLogs AuditLog[]
+
+  @@index([status])
+  @@index([authorId])
+}
+
+// Append-only por design: nenhuma rota da API expoe update/delete para esta
+// entidade (ver docs/adr/001-state-machine.md, secao Auditoria).
+model AuditLog {
+  id         String        @id @default(uuid())
+  requestId  String
+  request    Request       @relation(fields: [requestId], references: [id])
+  fromStatus RequestStatus?
+  toStatus   RequestStatus
+  authorId   String
+  author     User          @relation("AuditLogAuthor", fields: [authorId], references: [id])
+  createdAt  DateTime      @default(now())
+
+  @@index([requestId])
+}

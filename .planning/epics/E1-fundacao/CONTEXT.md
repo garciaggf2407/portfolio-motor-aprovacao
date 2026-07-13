@@ -27,6 +27,14 @@ exigir admin/UAC fora do controle desta sessão.
 - Não assumir que `npm install` funcionou sem rodar de verdade (ver PAT-001, pattern_library.yaml)
 - Não decidir schema antes do ADR de state machine estar escrito
 
+### 2. Shadow database do Prisma exige CREATEDB
+**Questão:** `prisma migrate dev` falhou com P3014 (permissão negada) — a role `portfolio` não
+tinha CREATEDB, necessário para o shadow database que o Prisma usa para detectar drift.
+**Decisão:** `ALTER ROLE portfolio CREATEDB` concedido no Postgres local de desenvolvimento.
+**Racional:** é uma role de dev local (não a role de produção, que usaria `prisma migrate
+deploy`, sem necessidade de shadow db) — diferente do caso do plantoes-medicos-saas, aqui não
+há requisito de role de runtime restrita por design nesta v1 de portfolio.
+
 ## Riscos Identificados
 | Risco | Probabilidade | Impacto | Mitigação |
 |-------|---------------|---------|-----------|
