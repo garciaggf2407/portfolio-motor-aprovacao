@@ -24,14 +24,15 @@
 | E-1 Fundação | APPROVED (CP-1) | 3/3 |
 | E-2 Backend Core | CP-2 DISPENSADO pelo operador | 5/5 |
 | E-3 Frontend | CP-3 DISPENSADO pelo operador | 5/5 |
-| E-4 Testes + CI/CD | IN_PROGRESS | 0/4 |
+| E-4 Testes + CI/CD | APPROVED (CP-4) | 4/4 |
 | E-5 Deploy + Docs | TODO | 0/3 |
 
 ## Current
-- E-1, E-2, E-3 com rascunho completo, commitado e verificado de verdade (typecheck + build +
-  fluxo end-to-end via curl no backend, build+preview no frontend).
-- **CP-2/CP-3 dispensados a pedido explícito do operador** (2026-07-13), avisado da implicação
-  (código ainda não revisado/internalizado por ele). Registrado em
-  `.planning/epics/E2-backend-core/VERIFICATION.md` e `.planning/epics/E3-frontend/VERIFICATION.md`.
-  Recomendação registrada: revisar o código antes de usar em entrevista real.
-- Prosseguindo para E-4 (testes automatizados + CI).
+- E-1 a E-4 completos e commitados (24 commits). CP-2/CP-3 dispensados a pedido explícito do
+  operador (registrado, não escondido). CP-4: 13/13 testes unit+integração + 3/3 execuções E2E
+  verdes.
+- **Bug real encontrado e corrigido em E-4**: CORS ausente no backend — login funcionava via curl
+  mas falhava pela UI real (origens diferentes). Corrigido com `cors()`. Teria sido um bug real em
+  produção se não tivesse sido pego pelo E2E.
+- Aguardando decisão do operador sobre E-5 (deploy) — depende de contas externas (Render/Fly.io,
+  Neon/Supabase, Vercel/Netlify, GitHub) que só ele pode criar/autorizar.
