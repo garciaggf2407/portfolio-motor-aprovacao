@@ -1,0 +1,268 @@
+openapi: "3.0.3"
+info:
+  title: Motor de Aprovacao Multi-Etapa API
+  version: "1.0.0"
+  description: >
+    API do motor de workflow de aprovacao. Ver docs/adr/001-state-machine.md
+    para o desenho completo de estados e transicoes.
+
+servers:
+  - url: http://localhost:3001
+    description: Desenvolvimento local
+
+tags:
+  - name: auth
+  - name: requests
+  - name: approvals
+
+paths:
+  /auth/register:
+    post:
+      tags: [auth]
+      operationId: registerUser
+      security: []
+      summary: Registrar novo usuario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: Usuario criado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Payload invalido
+        "409":
+          description: Email ja cadastrado
+
+  /auth/login:
+    post:
+      tags: [auth]
+      operationId: loginUser
+      security: []
+      summary: Autenticar e obter JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Login bem-sucedido
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Credenciais invalidas
+
+  /requests:
+    get:
+      tags: [requests]
+      operationId: listRequests
+      summary: Listar solicitacoes (proprias, ou todas se aprovador/admin)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/RequestStatus"
+      responses:
+        "200":
+          description: Lista de solicitacoes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Request"
+        "401":
+          description: Nao autenticado
+    post:
+      tags: [requests]
+      operationId: createRequest
+      summary: Criar nova solicitacao
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRequestInput"
+      responses:
+        "201":
+          description: Solicitacao criada (entra automaticamente em EM_ANALISE)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Request"
+        "400":
+          description: Payload invalido
+        "401":
+          description: Nao autenticado
+
+  /requests/{id}:
+    get:
+      tags: [requests]
+      operationId: getRequestDetail
+      summary: Obter detalhe de uma solicitacao, incluindo timeline de auditoria
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Detalhe da solicitacao
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RequestDetail"
+        "401":
+          description: Nao autenticado
+        "404":
+          description: Nao encontrada
+
+  /requests/{id}/approve:
+    post:
+      tags: [approvals]
+      operationId: approveRequest
+      summary: Aprovar solicitacao (somente papel APROVADOR)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Solicitacao aprovada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Request"
+        "403":
+          description: Papel sem permissao
+        "409":
+          description: Solicitacao nao esta em EM_ANALISE
+
+  /requests/{id}/reject:
+    post:
+      tags: [approvals]
+      operationId: rejectRequest
+      summary: Rejeitar solicitacao (somente papel APROVADOR)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Solicitacao rejeitada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Request"
+        "403":
+          description: Papel sem permissao
+        "409":
+          description: Solicitacao nao esta em EM_ANALISE
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    Role:
+      type: string
+      enum: [SOLICITANTE, APROVADOR, ADMIN]
+
+    RequestStatus:
+      type: string
+      enum: [ABERTO, EM_ANALISE, APROVADO, REJEITADO, CONCLUIDO]
+
+    RegisterInput:
+      type: object
+      required: [email, password, name, role]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, minLength: 8 }
+        name: { type: string }
+        role: { $ref: "#/components/schemas/Role" }
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string }
+
+    AuthResponse:
+      type: object
+      properties:
+        token: { type: string }
+        user:
+          type: object
+          properties:
+            id: { type: string, format: uuid }
+            email: { type: string }
+            name: { type: string }
+            role: { $ref: "#/components/schemas/Role" }
+
+    CreateRequestInput:
+      type: object
+      required: [title, description]
+      properties:
+        title: { type: string, minLength: 1 }
+        description: { type: string, minLength: 1 }
+
+    Request:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        description: { type: string }
+        status: { $ref: "#/components/schemas/RequestStatus" }
+        authorId: { type: string, format: uuid }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    AuditLogEntry:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        fromStatus:
+          type: string
+          enum: [ABERTO, EM_ANALISE, APROVADO, REJEITADO, CONCLUIDO]
+          nullable: true
+        toStatus: { $ref: "#/components/schemas/RequestStatus" }
+        authorId: { type: string, format: uuid }
+        createdAt: { type: string, format: date-time }
+
+    RequestDetail:
+      allOf:
+        - $ref: "#/components/schemas/Request"
+        - type: object
+          properties:
+            auditLog:
+              type: array
+              items:
+                $ref: "#/components/schemas/AuditLogEntry"
