@@ -1,6 +1,7 @@
 import { FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api, saveSession, ApiError, Role } from "../api";
+import { ThemeToggle } from "../components/ThemeToggle";
 
 export function Register() {
   const navigate = useNavigate();
@@ -29,6 +30,9 @@ export function Register() {
   return (
     <div className="auth-page">
       <form onSubmit={handleSubmit} className="auth-form">
+        <div className="theme-row">
+          <ThemeToggle />
+        </div>
         <h1>Criar conta</h1>
         <label>
           Nome

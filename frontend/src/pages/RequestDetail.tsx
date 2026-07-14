@@ -55,7 +55,7 @@ export function RequestDetail() {
     <div>
       <h1>{request.title}</h1>
       <span className={`status-badge status-${request.status.toLowerCase()}`}>{request.status}</span>
-      <p>{request.description}</p>
+      <p className="request-description">{request.description}</p>
 
       {canAct && (
         <div className="decision-actions">

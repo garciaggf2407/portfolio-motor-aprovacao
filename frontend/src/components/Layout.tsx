@@ -1,5 +1,6 @@
 import { Outlet, useNavigate, Link } from "react-router-dom";
 import { clearSession, getUser } from "../api";
+import { ThemeToggle } from "./ThemeToggle";
 
 export function Layout() {
   const navigate = useNavigate();
@@ -17,6 +18,7 @@ export function Layout() {
           Motor de Aprovação
         </Link>
         <div className="app-nav-actions">
+          <ThemeToggle />
           {user && (
             <span className="app-nav-user">
               {user.name} <span className="role-badge">{user.role}</span>
