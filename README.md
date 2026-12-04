@@ -100,6 +100,19 @@ cd backend && npx vitest run              # unit + integracao
 cd frontend && npx playwright test        # E2E (sobe backend+frontend via webServer)
 ```
 
+## Demo pública
+
+Os botões "Entrar como Solicitante", "Entrar como Aprovador" e "Entrar como Admin" da tela de
+login só aparecem quando o frontend é construído com `VITE_DEMO_MODE=true`. As três contas têm
+senha pública, de propósito: a demo existe para ser experimentada, então não coloque dados reais
+nela.
+
+Quando a API sobe com `DEMO_RESET_ON_BOOT=true`, ela apaga todos os dados e recria as contas e os
+pedidos de exemplo. Isso vale só para o ambiente da demo. Em qualquer outro ambiente a variável
+fica desligada por padrão (só o valor exato `true` liga) e a API nunca apaga nada. Não ligue em
+ambiente com dados reais. Para restaurar à mão: `cd backend && npm run seed`, que também apaga
+tudo.
+
 ## Estrutura
 
 ```
