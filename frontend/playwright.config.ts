@@ -6,6 +6,8 @@ const FRONTEND_PORT = 5183;
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: false,
+  // Um worker: o seed da demo zera as tabelas do banco de teste compartilhado.
+  workers: 1,
   retries: 0,
   use: {
     baseURL: `http://localhost:${FRONTEND_PORT}`,
@@ -31,6 +33,7 @@ export default defineConfig({
       timeout: 30_000,
       env: {
         VITE_API_BASE_URL: `http://localhost:${BACKEND_PORT}`,
+        VITE_DEMO_MODE: "true",
       },
     },
   ],

@@ -1,12 +1,7 @@
 import { test, expect, APIRequestContext } from "@playwright/test";
-import { execFileSync } from "node:child_process";
-import path from "node:path";
+import { API_BASE, runBackendScript } from "./backend";
 
-const API_BASE = "http://localhost:3098";
 const PASSWORD = "senha1234";
-
-const TEST_DATABASE_URL =
-  "postgresql://portfolio:portfolio_dev_local@localhost:5432/portfolio_motor_aprovacao_test?schema=public";
 
 async function registerUser(request: APIRequestContext, role: string, email: string) {
   if (role === "SOLICITANTE") {
@@ -17,16 +12,7 @@ async function registerUser(request: APIRequestContext, role: string, email: str
     return;
   }
   // A rota publica so cria SOLICITANTE: aprovador nasce direto no banco.
-  execFileSync(
-    "npx",
-    ["ts-node", "--transpile-only", "scripts/create-user.ts", email, PASSWORD, `E2E ${role}`, role],
-    {
-      cwd: path.resolve(process.cwd(), "../backend"),
-      env: { ...process.env, DATABASE_URL: TEST_DATABASE_URL },
-      shell: process.platform === "win32",
-      stdio: "inherit",
-    },
-  );
+  runBackendScript("create-user.ts", [email, PASSWORD, `E2E ${role}`, role]);
 }
 
 test.describe("fluxo de aprovacao via UI real", () => {
@@ -42,7 +28,7 @@ test.describe("fluxo de aprovacao via UI real", () => {
     await page.goto("/login");
     await page.getByLabel("Email").fill(solicitanteEmail);
     await page.getByLabel("Senha").fill(PASSWORD);
-    await page.getByRole("button", { name: "Entrar" }).click();
+    await page.getByRole("button", { name: "Entrar", exact: true }).click();
     await expect(page).toHaveURL(/\/dashboard/);
 
     // Criar solicitacao
@@ -63,7 +49,7 @@ test.describe("fluxo de aprovacao via UI real", () => {
 
     await page.getByLabel("Email").fill(aprovadorEmail);
     await page.getByLabel("Senha").fill(PASSWORD);
-    await page.getByRole("button", { name: "Entrar" }).click();
+    await page.getByRole("button", { name: "Entrar", exact: true }).click();
     await expect(page).toHaveURL(/\/dashboard/);
 
     // Ir direto para a solicitacao e aprovar
