@@ -64,8 +64,7 @@ não são verificáveis com um client mockado — só rodando contra um banco de
 ## Como foi construído
 
 Fiz este projeto com assistência de IA, usando o Claude Code, que escreveu boa parte do código e
-dos testes; os commits mais recentes trazem a linha `Co-Authored-By`. As decisões de desenho foram
-minhas:
+dos testes. As decisões de desenho foram minhas:
 
 - A máquina de estados é escrita à mão, sem biblioteca: para 5 estados e 4 transições uma
   biblioteca seria exagero, e um campo de status livre deixaria as regras de negócio espalhadas
