@@ -1,5 +1,6 @@
 import { beforeAll, afterAll, afterEach, describe, it, expect } from "vitest";
 import request from "supertest";
+import bcrypt from "bcrypt";
 import { createApp } from "../src/index";
 import { prisma } from "../src/prisma";
 
@@ -16,15 +17,70 @@ afterAll(async () => {
   await prisma.$disconnect();
 });
 
+// SOLICITANTE entra pela rota publica. APROVADOR e ADMIN so existem via banco
+// (como o seed faz em producao), entao o teste os cria direto no Prisma e loga.
 async function registerUser(role: "SOLICITANTE" | "APROVADOR" | "ADMIN", email: string) {
-  const res = await request(app).post("/auth/register").send({
-    email,
-    password: "senha1234",
-    name: `Usuario ${role}`,
-    role,
+  if (role === "SOLICITANTE") {
+    const res = await request(app).post("/auth/register").send({
+      email,
+      password: "senha1234",
+      name: `Usuario ${role}`,
+    });
+    return res.body.token as string;
+  }
+  await prisma.user.create({
+    data: {
+      email,
+      name: `Usuario ${role}`,
+      role,
+      passwordHash: await bcrypt.hash("senha1234", 4),
+    },
   });
+  const res = await request(app).post("/auth/login").send({ email, password: "senha1234" });
   return res.body.token as string;
 }
+
+describe("cadastro publico nao concede privilegio", () => {
+  it.each(["ADMIN", "APROVADOR"])(
+    "cadastrar com role %s no payload cria SOLICITANTE",
+    async (role) => {
+      const res = await request(app).post("/auth/register").send({
+        email: `escalada-${role.toLowerCase()}@teste.com`,
+        password: "senha1234",
+        name: "Tentativa de escalada",
+        role,
+      });
+
+      expect(res.status).toBe(201);
+      expect(res.body.user.role).toBe("SOLICITANTE");
+
+      const saved = await prisma.user.findUnique({
+        where: { email: `escalada-${role.toLowerCase()}@teste.com` },
+      });
+      expect(saved?.role).toBe("SOLICITANTE");
+
+      // O token tambem nao pode carregar o papel pedido: aprovar continua proibido.
+      const created = await request(app)
+        .post("/requests")
+        .set("Authorization", `Bearer ${res.body.token}`)
+        .send({ title: "Pedido", description: "Descricao" });
+      const approveAttempt = await request(app)
+        .post(`/requests/${created.body.id}/approve`)
+        .set("Authorization", `Bearer ${res.body.token}`);
+      expect(approveAttempt.status).toBe(403);
+    },
+  );
+
+  it("cadastro sem role tambem funciona e cria SOLICITANTE", async () => {
+    const res = await request(app).post("/auth/register").send({
+      email: "sem-role@teste.com",
+      password: "senha1234",
+      name: "Sem papel",
+    });
+    expect(res.status).toBe(201);
+    expect(res.body.user.role).toBe("SOLICITANTE");
+  });
+});
 
 describe("fluxo completo: registro -> login -> criar -> aprovar", () => {
   it("cobre o caminho feliz de ponta a ponta", async () => {

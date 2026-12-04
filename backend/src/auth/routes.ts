@@ -10,7 +10,9 @@ const registerSchema = z.object({
   email: z.string().email(),
   password: z.string().min(8),
   name: z.string().min(1),
-  role: z.enum(["SOLICITANTE", "APROVADOR", "ADMIN"]),
+  // Sem `role` de proposito: cadastro publico sempre cria SOLICITANTE. Qualquer
+  // `role` enviado pelo cliente e descartado pelo zod. Papeis de aprovador e
+  // admin so existem via seed/banco, nunca por esta rota.
 });
 
 authRouter.post("/register", async (req, res) => {
@@ -19,7 +21,7 @@ authRouter.post("/register", async (req, res) => {
     return res.status(400).json({ error: "Payload invalido", details: parsed.error.flatten() });
   }
 
-  const { email, password, name, role } = parsed.data;
+  const { email, password, name } = parsed.data;
 
   const existing = await prisma.user.findUnique({ where: { email } });
   if (existing) {
@@ -28,7 +30,7 @@ authRouter.post("/register", async (req, res) => {
 
   const passwordHash = await bcrypt.hash(password, 10);
   const user = await prisma.user.create({
-    data: { email, passwordHash, name, role },
+    data: { email, passwordHash, name, role: "SOLICITANTE" },
   });
 
   const token = signToken({ sub: user.id, role: user.role });

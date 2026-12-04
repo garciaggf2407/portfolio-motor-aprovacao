@@ -1,13 +1,32 @@
 import { test, expect, APIRequestContext } from "@playwright/test";
+import { execFileSync } from "node:child_process";
+import path from "node:path";
 
 const API_BASE = "http://localhost:3098";
 const PASSWORD = "senha1234";
 
+const TEST_DATABASE_URL =
+  "postgresql://portfolio:portfolio_dev_local@localhost:5432/portfolio_motor_aprovacao_test?schema=public";
+
 async function registerUser(request: APIRequestContext, role: string, email: string) {
-  const res = await request.post(`${API_BASE}/auth/register`, {
-    data: { email, password: PASSWORD, name: `E2E ${role}`, role },
-  });
-  expect(res.ok()).toBeTruthy();
+  if (role === "SOLICITANTE") {
+    const res = await request.post(`${API_BASE}/auth/register`, {
+      data: { email, password: PASSWORD, name: `E2E ${role}` },
+    });
+    expect(res.ok()).toBeTruthy();
+    return;
+  }
+  // A rota publica so cria SOLICITANTE: aprovador nasce direto no banco.
+  execFileSync(
+    "npx",
+    ["ts-node", "--transpile-only", "scripts/create-user.ts", email, PASSWORD, `E2E ${role}`, role],
+    {
+      cwd: path.resolve(process.cwd(), "../backend"),
+      env: { ...process.env, DATABASE_URL: TEST_DATABASE_URL },
+      shell: process.platform === "win32",
+      stdio: "inherit",
+    },
+  );
 }
 
 test.describe("fluxo de aprovacao via UI real", () => {

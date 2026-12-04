@@ -18,7 +18,8 @@ test.describe("cadastro via UI real", () => {
     await page.getByLabel("Nome").fill("E2E Cadastro");
     await page.getByLabel("Email").fill(email);
     await page.getByLabel("Senha").fill("senha1234");
-    await page.getByLabel("Papel").selectOption("SOLICITANTE");
+    // Cadastro publico nao oferece escolha de papel (so cria SOLICITANTE).
+    await expect(page.getByLabel("Papel")).toHaveCount(0);
     await page.getByRole("button", { name: "Criar conta" }).click();
 
     await expect(page).toHaveURL(/\/dashboard/);

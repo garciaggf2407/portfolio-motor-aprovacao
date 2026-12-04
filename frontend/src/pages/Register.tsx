@@ -1,6 +1,6 @@
 import { FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { api, saveSession, ApiError, Role } from "../api";
+import { api, saveSession, ApiError } from "../api";
 import { ThemeToggle } from "../components/ThemeToggle";
 
 export function Register() {
@@ -8,7 +8,6 @@ export function Register() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
-  const [role, setRole] = useState<Role>("SOLICITANTE");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -17,7 +16,7 @@ export function Register() {
     setError(null);
     setLoading(true);
     try {
-      const { token, user } = await api.register({ email, password, name, role });
+      const { token, user } = await api.register({ email, password, name });
       saveSession(token, user);
       navigate("/dashboard");
     } catch (err) {
@@ -61,14 +60,6 @@ export function Register() {
             minLength={8}
             required
           />
-        </label>
-        <label>
-          Papel
-          <select value={role} onChange={(e) => setRole(e.target.value as Role)}>
-            <option value="SOLICITANTE">Solicitante</option>
-            <option value="APROVADOR">Aprovador</option>
-            <option value="ADMIN">Admin</option>
-          </select>
         </label>
         {error && <p role="alert" className="error-message">{error}</p>}
         <button type="submit" disabled={loading}>
