@@ -59,6 +59,23 @@ PostgreSQL real e isolado (`portfolio_motor_aprovacao_test`), não contra mocks 
 motivação: regras de negócio como `@@unique` no email ou o comportamento real de uma migration
 não são verificáveis com um client mockado — só rodando contra um banco de verdade.
 
+## Como foi construído
+
+Fiz este projeto com assistência de IA, usando o Claude Code, que escreveu boa parte do código e
+dos testes; os commits mais recentes trazem a linha `Co-Authored-By`. As decisões de desenho foram
+minhas:
+
+- A máquina de estados é escrita à mão, sem biblioteca: para 5 estados e 4 transições uma
+  biblioteca seria exagero, e um campo de status livre deixaria as regras de negócio espalhadas
+  pelo código.
+- A auditoria é gravada na mesma transação da mudança de estado, para o status e o histórico
+  nunca divergirem.
+- Os testes de integração rodam contra um PostgreSQL real, sem mock do Prisma, porque unicidade
+  de e-mail e migrations só se verificam num banco de verdade.
+
+Depois de publicado, o cadastro aceitava qualquer papel enviado pelo cliente, inclusive ADMIN.
+Corrigi com um teste escrito antes do código.
+
 ## Setup Local
 
 ### Pré-requisitos
