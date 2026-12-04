@@ -22,3 +22,7 @@ services:
         generateValue: true
       - key: PORT
         value: "3002"
+      # Demo publica: a cada subida a API apaga tudo e recria as 3 contas e os
+      # pedidos de exemplo. Nunca ligue isto em um ambiente com dados reais.
+      - key: DEMO_RESET_ON_BOOT
+        value: "true"

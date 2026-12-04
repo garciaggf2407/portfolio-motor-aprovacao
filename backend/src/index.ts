@@ -3,6 +3,8 @@ import cors from "cors";
 import { authRouter } from "./auth/routes";
 import { requestsRouter } from "./routes/requests";
 import { approvalsRouter } from "./routes/approvals";
+import { prisma } from "./prisma";
+import { resetDemoOnBootIfEnabled } from "./demo/boot";
 
 export function createApp() {
   const app = express();
@@ -24,7 +26,15 @@ export function createApp() {
 if (require.main === module) {
   const app = createApp();
   const port = process.env.PORT ?? 3001;
-  app.listen(port, () => {
-    console.log(`API rodando em http://localhost:${port}`);
-  });
+  resetDemoOnBootIfEnabled(prisma)
+    .then((reset) => {
+      if (reset) console.log("Demo restaurada ao estado inicial (DEMO_RESET_ON_BOOT=true).");
+      app.listen(port, () => {
+        console.log(`API rodando em http://localhost:${port}`);
+      });
+    })
+    .catch((err) => {
+      console.error("Falha ao restaurar a demo no boot:", err);
+      process.exit(1);
+    });
 }

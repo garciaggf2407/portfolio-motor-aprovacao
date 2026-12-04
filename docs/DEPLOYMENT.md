@@ -44,7 +44,9 @@ Vercel detecta automaticamente o framework Vite (`vite build`, output em `dist/`
 |---|---|---|
 | `DATABASE_URL` | Render (backend) | Injetada automaticamente pelo Render a partir do banco do Blueprint |
 | `JWT_SECRET` | Render (backend) | Gerada automaticamente pelo Render |
+| `DEMO_RESET_ON_BOOT` | Render (backend) | `true` só na demo: a cada subida a API apaga tudo e recria as 3 contas e os pedidos de exemplo |
 | `VITE_API_BASE_URL` | Vercel (frontend) | URL pública do backend no Render |
+| `VITE_DEMO_MODE` | Vercel (frontend) | `true` só na demo: mostra os botões "Entrar como …" na tela de login |
 
 ## Verificação Real Pós-Deploy
 
