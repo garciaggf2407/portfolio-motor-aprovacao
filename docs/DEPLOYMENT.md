@@ -6,17 +6,18 @@ Este projeto está deployado e publicamente acessível:
 - **Backend (API):** https://portfolio-motor-aprovacao-api.onrender.com
 - **Health check:** https://portfolio-motor-aprovacao-api.onrender.com/health
 
-## Backend + Banco (Render)
+## Backend (Render) e banco (Neon)
 
 Deploy via **Blueprint** (`render.yaml` na raiz do repo), infraestrutura como código:
 
 1. Conectar o repositório GitHub no Render (`New` → `Blueprint`)
-2. Render lê `render.yaml` e provisiona automaticamente:
-   - Um banco PostgreSQL gerenciado (plano free)
-   - Um web service Node.js (plano free), com `DATABASE_URL` injetada automaticamente a partir do banco criado
+2. Render lê `render.yaml` e provisiona um web service Node.js (plano free). O Render pede a `DATABASE_URL` na criação (`sync: false`): cole a connection string do banco do Neon
 3. Build: `npm install && npx prisma generate && npx prisma migrate deploy && npm run build`
 4. Start: `npm run start`
 5. Health check configurado em `/health`
+
+O banco é um Postgres gratuito do Neon (1 GB, não expira), criado à mão no painel do Neon. O banco
+gratuito do Render não serve para uma demo permanente: expira 30 dias depois de criado.
 
 `JWT_SECRET` é gerado automaticamente pelo Render (`generateValue: true` no `render.yaml`) — nunca
 commitado em texto plano.
@@ -42,7 +43,7 @@ Vercel detecta automaticamente o framework Vite (`vite build`, output em `dist/`
 
 | Variável | Onde | Valor |
 |---|---|---|
-| `DATABASE_URL` | Render (backend) | Injetada automaticamente pelo Render a partir do banco do Blueprint |
+| `DATABASE_URL` | Render (backend) | Connection string do banco no Neon, informada no painel do Render (contém a senha, nunca vai para o Git) |
 | `JWT_SECRET` | Render (backend) | Gerada automaticamente pelo Render |
 | `DEMO_RESET_ON_BOOT` | Render (backend) | `true` só na demo: a cada subida a API apaga tudo e recria as 3 contas e os pedidos de exemplo |
 | `VITE_API_BASE_URL` | Vercel (frontend) | URL pública do backend no Render |

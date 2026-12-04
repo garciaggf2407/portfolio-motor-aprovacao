@@ -18,6 +18,8 @@ graph LR
     end
     subgraph Backend [Render]
         B[Express API]
+    end
+    subgraph Banco [Neon]
         C[(PostgreSQL)]
     end
 
@@ -144,7 +146,7 @@ frontend/   React + TypeScript (Vite)
   e2e/              Playwright
 docs/       ADRs, contrato OpenAPI, guia de deploy
 .github/    Pipeline de CI
-render.yaml Blueprint de deploy (backend + banco)
+render.yaml Blueprint de deploy do backend (o banco fica no Neon)
 ```
 
 ## Domínio
