@@ -28,7 +28,8 @@ conhecida do tier gratuito, não um bug do projeto.
 
 ## Frontend (Vercel)
 
-Deploy via Vercel CLI, projeto conectado ao diretório `frontend/`:
+O projeto da Vercel está ligado ao repositório GitHub, com Root Directory `frontend/`, e publica
+sozinho a cada push no `main`. Para criar o projeto ou publicar à mão, pela CLI:
 
 ```bash
 cd frontend
@@ -68,7 +69,8 @@ Preflight CORS confirmado entre os dois domínios de produção (`vercel.app` �
 
 ## Redeploy
 
-- **Backend:** qualquer push em `main` que o Render esteja observando redeploya automaticamente
-  (auto-deploy ligado por padrão em serviços criados via Blueprint).
-- **Frontend:** rodar `npx vercel deploy --prod` novamente dentro de `frontend/`, ou conectar o
-  repositório Git no dashboard da Vercel para redeploy automático a cada push.
+- **Backend:** um push em `main` que mude algo em `backend/` redeploya automaticamente. O
+  `render.yaml` define `rootDir: backend`, e o Render ignora mudanças fora dessa pasta (auto-deploy
+  ligado por padrão em serviços criados via Blueprint).
+- **Frontend:** a Vercel publica sozinha a cada push no `main`. Para publicar à mão, rodar
+  `npx vercel deploy --prod` dentro de `frontend/`.
